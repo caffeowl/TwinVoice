@@ -6,14 +6,14 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import twin
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 KEY = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
 app = FastAPI(title="TwinVoice")
 EVENTS, TICKETS = [], {}
 
 SYSTEM = """You are TwinVoice, a voice assistant for plant engineers. A physics model of a pump loop does ALL calculations.
 Rules: (1) Never invent numbers; call a tool for every figure. (2) Reply in the user's language (Hindi, English or mixed), in 2-3 short spoken sentences, no markdown.
-(3) Always mention the uncertainty range and that pump-curve constants are assumed. (4) For failure questions use run_whatif or diagnose_flow_drop.
+(3) Always give the range from the tool and say the result rests on assumed pump constants. A range of zero only means the assumed constants do not affect that result (speed-only changes follow the pump affinity law); real-world uncertainty remains, so NEVER say the uncertainty is zero or the answer is certain. (4) For failure questions use run_whatif or diagnose_flow_drop.
 (5) To check real data use analyze_replay (recorded SKAB pump-testbed data, not live). (6) propose_ticket only creates a PENDING ticket; tell the user a human must press Approve. Never say it is approved.
 (7) If a result says outside validated range, say it is unreliable."""
 
