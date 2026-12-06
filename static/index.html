@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TwinVoice by TerminalIQ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#0b1f4d;--blue:#1a56c4;--tint:#eaf1fc;--red:#9e1b32;--ink:#1f232b;--grey:#5f6673}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f6f8fc}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px;margin:0}header span{font-size:13px;opacity:.85}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;padding:16px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+h2{font-size:15px;margin:0 0 8px;color:var(--navy)}
+button,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #c5cfe3;background:#fff;cursor:pointer}
+button.p{background:var(--blue);color:#fff;border:0}button.mic.on{background:var(--red);color:#fff}
+#status{padding:10px;border-radius:8px;margin-top:8px;background:var(--tint);font-size:14px}#status.bad{background:#fbecef;color:var(--red);font-weight:bold}
+#log{height:300px;overflow:auto;border:1px solid #e1e6f0;border-radius:8px;padding:8px;font-size:14px;background:#fafbfe}
+.u{color:var(--blue);margin:6px 0}.a{margin:6px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}th{background:var(--navy);color:#fff;text-align:left}td,th{padding:5px 8px;border:1px solid #dfe5f2}
+.row{display:flex;gap:8px;margin-top:8px}input[type=text]{flex:1;padding:8px;border:1px solid #c5cfe3;border-radius:8px;font:inherit}
+.ticket{background:#fff7e0;border:1px solid #ecd58a;border-radius:8px;padding:8px;margin-top:8px;font-size:13px}
+.note{font-size:12px;color:var(--grey);margin-top:6px}
+</style></head><body>
+<header><h1>TwinVoice <small style="font-weight:normal">physics digital twin you can talk to</small></h1><span id="mode">Team TerminalIQ</span></header>
+<main>
+<section class="card"><h2>1. Real data vs healthy envelope (recorded SKAB pump testbed, replayed)</h2>
+<div class="row" style="margin-top:0"><select id="run"></select><button class="p" onclick="play()">Replay</button><span id="bench" class="note" style="align-self:center"></span></div>
+<canvas id="chart" height="150" style="margin-top:8px"></canvas><div id="status">Pick an experiment and press Replay. The twin learns "healthy" from the first 300 s.</div>
+<div class="note">Flow = 10 s moving average. Grey band = healthy envelope (6 standard deviations around the calibration window).</div>
+<h2 style="margin-top:14px">3. What-if result (physics model)</h2><div id="wi" class="note">Ask a what-if question, e.g. "Pump ki speed 10% kam karein to kya hoga?"</div></section>
+<section class="card"><h2>2. Talk to the twin</h2>
+<div class="row" style="margin:0 0 8px"><select id="lang"><option value="en-IN">English</option><option value="hi-IN">Hindi</option></select><button id="mic" class="mic" onclick="listen()">Hold: tap to speak</button></div>
+<div id="log"></div>
+<div class="row"><input id="q" type="text" placeholder="Type or speak: what if the valve closes 50% more?" onkeydown="if(event.key=='Enter')send()"><button class="p" onclick="send()">Ask</button></div>
+<div id="tickets"></div>
+<div class="note">Numbers come from the physics solver; Gemini plans, calls the tools and explains. Tickets stay pending until a person presses Approve.</div></section>
+</main>
+<script>
+let chart,hist=[],timer;
+const $=id=>document.getElementById(id);
+fetch('/api/runs').then(r=>r.json()).then(a=>{$('run').innerHTML=a.map(x=>`<option>${x}</option>`).join('')});
+fetch('/api/benchmark').then(r=>r.json()).then(b=>{$('bench').textContent=`Across ${b.files} recorded faults: ${b.detected} detected, false flags before fault ${(b.mean_false_flag_frac*100).toFixed(1)}%`});
+fetch('/api/health').then(r=>r.json()).then(h=>{$('mode').textContent=h.gemini_key_set?`Gemini: ${h.model}`:'OFFLINE MODE (no Gemini key set)'});
+async function play(id){
+  id=id||$('run').value; if(id)$('run').value=id; clearInterval(timer);
+  const d=await (await fetch("/api/replay/"+id)).json(); const n=d.t.length;
+  if(chart)chart.destroy();
+  chart=new Chart($('chart'),{type:'line',data:{labels:d.t,datasets:[
+   {label:'Flow (L/min)',data:[],borderColor:'#1a56c4',pointRadius:0,borderWidth:2},
+   {label:'Alarm',data:[],borderColor:'#9e1b32',backgroundColor:'#9e1b32',pointRadius:3,showLine:false},
+   {label:'Healthy upper',data:d.t.map(()=>d.hi),borderColor:'#9aa3b5',borderDash:[5,4],pointRadius:0,borderWidth:1},
+   {label:'Healthy lower',data:d.t.map(()=>d.lo),borderColor:'#9aa3b5',borderDash:[5,4],pointRadius:0,borderWidth:1}]},
+   options:{animation:false,scales:{x:{title:{display:true,text:'seconds'},ticks:{maxTicksLimit:10}},y:{title:{display:true,text:'L/min'}}},plugins:{legend:{position:'bottom'}}}});
+  let i=0;$('status').className='';$('status').textContent='Replaying...';
+  timer=setInterval(()=>{for(let k=0;k<6&&i<n;k++,i++){chart.data.datasets[0].data.push(d.flow[i]);chart.data.datasets[1].data.push(d.flag[i]?d.flow[i]:null);}
+   chart.update();
+   if(i>=n){clearInterval(timer);const s=$('status');
+     if(d.first_alarm_s!=null){s.className='bad';s.textContent=`ALERT at ${d.first_alarm_s} s: flow left the healthy band. `+(d.onset_s!=null?`Labelled fault began at ${d.onset_s} s. `:'')+(d.flow_drop_pct!=null?`Measured flow drop during fault: ${d.flow_drop_pct}%.`:'')}
+     else s.textContent='No alarm: flow stayed inside the healthy band.'}},40);
+}
+function add(c,t){const e=document.createElement('div');e.className=c;e.textContent=t;$('log').appendChild(e);$('log').scrollTop=1e9}
+function speak(t){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=/[ऀ-ॿ]/.test(t)?'hi-IN':$('lang').value;speechSynthesis.cancel();speechSynthesis.speak(u)}
+async function send(){
+  const m=$('q').value.trim();if(!m)return;$('q').value='';speechSynthesis&&speechSynthesis.cancel();add('u','You: '+m);
+  const w=document.createElement('div');w.className='a';w.textContent='Thinking...';$('log').appendChild(w);
+  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,history:hist})});
+   if(!r.ok){throw new Error((await r.json()).detail||r.status)}
+   const j=await r.json();w.textContent='Twin: '+j.reply;hist.push({role:'user',text:m},{role:'model',text:j.reply});speak(j.reply);j.events.forEach(ev);
+  }catch(e){w.textContent='Error: '+e.message}
+}
+function rng(o){return `${o.median>0?'+':''}${o.median}% (${o.low}% to ${o.high}%)`}
+function ev(e){
+ if(e.type=='whatif'){const d=e.data;$('wi').innerHTML=`<table><tr><th>Change asked</th><th>Flow</th><th>Pressure</th></tr><tr><td>speed ${d.speed_change_pct}%, valve resistance ${d.valve_resistance_change_pct}%</td><td>${rng(d.flow_change_pct)}</td><td>${rng(d.pressure_change_pct)}</td></tr></table><p><b>Risks:</b> ${d.risks.join(' ')}</p><p class="note">${d.caveats.join(' ')}</p>`}
+ if(e.type=='diagnose'){const d=e.data;if(!d.error)$('wi').innerHTML=`<p><b>Flow drop ${d.flow_drop_pct}%</b> is consistent with valve/line resistance up ${rng(d.resistance_increase_pct)}.</p><p class="note">${d.likely_cause}</p>`}
+ if(e.type=='replay')play(e.data.run_id);
+ if(e.type=='ticket'){const t=e.data;const el=document.createElement('div');el.className='ticket';el.id='t'+t.id;
+  el.innerHTML=`<b>Ticket ${t.id}: ${t.title}</b><br>${t.details}<br><i class="st">${t.status}</i> <button class="p" onclick="appr('${t.id}')">Approve</button>`;$('tickets').appendChild(el)}
+}
+async function appr(id){const t=await (await fetch(`/api/ticket/${id}/approve`,{method:'POST'})).json();document.querySelector('#t'+id+' .st').textContent=t.status}
+let rec;
+function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Speech input needs Chrome or Edge. You can type instead.');return}
+ rec=new SR();rec.lang=$('lang').value;rec.interimResults=false;const b=$('mic');b.classList.add('on');b.textContent='Listening...';
+ rec.onresult=e=>{$('q').value=e.results[0][0].transcript;send()};rec.onend=()=>{b.classList.remove('on');b.textContent='Hold: tap to speak'};rec.onerror=()=>{};rec.start()}
+</script></body></html>
