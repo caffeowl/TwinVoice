@@ -1,35 +1,35 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TwinVoice by TerminalIQ</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#f8faff;--card:#fff;--ink:#1f1f1f;--mute:#5f6368;--line:#e3e8f2;--blue:#4285f4;--purple:#9b72cb;--pink:#d96570;--red:#d93025;--green:#188038;--chip:#eef3fd;
---grad:linear-gradient(90deg,#4285f4,#9b72cb 55%,#d96570)}
+:root{--bg:#f7fbf8;--card:#fff;--ink:#1f1f1f;--mute:#5f6368;--line:#dcebe2;--blue:#1a8f5c;--purple:#5aa77f;--pink:#d96570;--red:#d93025;--green:#188038;--chip:#e9f5ee;
+--grad:#1a8f5c}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Google Sans","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:
- radial-gradient(900px 400px at 10% -10%,#e3ecff 0,transparent 60%),radial-gradient(800px 380px at 100% 0,#f3e8ff 0,transparent 55%),var(--bg);min-height:100vh}
+body{margin:0;font-family:"Google Sans","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
 header{max-width:1280px;margin:auto;padding:22px 20px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:34px;font-weight:600;letter-spacing:-.5px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0;font-size:34px;font-weight:600;letter-spacing:-.5px;color:#14663f}
 .sub{color:var(--mute);font-size:15px;margin-top:2px}
 .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
 .dot{width:8px;height:8px;border-radius:50%;background:#bbb}.dot.on{background:#34a853}.dot.off{background:#f9ab00}
 main{max-width:1280px;margin:auto;padding:12px 20px 30px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
 @media(max-width:920px){main{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 2px 14px rgba(66,133,244,.07)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 2px 14px rgba(20,100,60,.06)}
 h2{margin:0 0 4px;font-size:17px;font-weight:600}.hint{font-size:13px;color:var(--mute);margin:0 0 12px}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 select{font:inherit;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .btn{font:inherit;font-size:14px;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;color:#fff;background:var(--grad);font-weight:500}
 .btn:hover{filter:brightness(1.06)}.btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--line)}
 #bench{font-size:12.5px;color:var(--mute)}
-.chartbox{margin-top:12px;border-radius:16px;background:#fbfcff;border:1px solid var(--line);padding:10px}
+.chartbox{margin-top:12px;border-radius:16px;background:#fafdfb;border:1px solid var(--line);padding:10px}
 #status{margin-top:12px;border-radius:16px;padding:12px 16px;background:var(--chip);font-size:14px}
 #status.bad{background:#fdecea;color:var(--red);font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.kpi{background:#fbfcff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.kpi{background:#fafdfb;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 .kpi b{display:block;font-size:20px;margin-top:2px}.kpi span{font-size:12px;color:var(--mute)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-.tile{border-radius:18px;padding:14px;background:linear-gradient(135deg,#eef3fd,#f6eefc)}
+.tile{border-radius:18px;padding:14px;background:#eef7f1}
 .tile span{font-size:12px;color:var(--mute)}.tile b{display:block;font-size:30px;margin:2px 0;font-weight:600}.tile small{color:var(--mute)}
 .tag{display:inline-block;margin:8px 6px 0 0;padding:6px 12px;border-radius:999px;font-size:13px;background:var(--chip)}
 .tag.warn{background:#fff4e0;color:#8a5a00}.tag.ok{background:#e6f4ea;color:var(--green)}
@@ -54,7 +54,7 @@ select{font:inherit;font-size:14px;padding:9px 14px;border-radius:999px;border:1
 .ticket .st{font-style:normal;font-weight:600;color:#8a5a00}.ticket.done{background:#e6f4ea;border-color:#b7dfc2}.ticket.done .st{color:var(--green)}
 .row2{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 </style></head><body>
-<header><div><h1>TwinVoice</h1><div class="sub">A physics digital twin you can talk to · Team TerminalIQ</div></div>
+<header><div style="display:flex;align-items:center;gap:14px"><img src="/static/logo.png" alt="TwinVoice logo" style="width:62px;height:62px"><div><h1>TwinVoice</h1><div class="sub">A physics digital twin you can talk to · Team TerminalIQ</div></div></div>
 <div class="pill"><span id="dot" class="dot"></span><span id="mode">checking...</span></div></header>
 <main>
 <section class="card">
@@ -98,11 +98,11 @@ async function play(id){
   const d=await (await fetch('/api/replay/'+id)).json();const n=d.t.length;
   if(chart)chart.destroy();
   chart=new Chart($('chart'),{type:'line',data:{labels:d.t,datasets:[
-   {label:'Flow (L/min)',data:[],borderColor:'#4285f4',pointRadius:0,borderWidth:2.5,tension:.15},
+   {label:'Flow (L/min)',data:[],borderColor:'#1a8f5c',pointRadius:0,borderWidth:2.5,tension:.15},
    {label:'Outside healthy band',data:[],borderColor:'#d93025',backgroundColor:'#d93025',pointRadius:3,showLine:false},
-   {label:'Healthy band',data:d.t.map(()=>d.hi),borderColor:'rgba(155,114,203,.5)',borderDash:[5,4],pointRadius:0,borderWidth:1},
-   {label:'_lo',data:d.t.map(()=>d.lo),borderColor:'rgba(155,114,203,.5)',borderDash:[5,4],pointRadius:0,borderWidth:1,fill:'-1',backgroundColor:'rgba(155,114,203,.10)'}]},
-   options:{animation:false,scales:{x:{title:{display:true,text:'seconds'},ticks:{maxTicksLimit:10},grid:{display:false}},y:{title:{display:true,text:'L/min'},grid:{color:'#eef1f8'}}},
+   {label:'Healthy band',data:d.t.map(()=>d.hi),borderColor:'rgba(26,143,92,.45)',borderDash:[5,4],pointRadius:0,borderWidth:1},
+   {label:'_lo',data:d.t.map(()=>d.lo),borderColor:'rgba(26,143,92,.45)',borderDash:[5,4],pointRadius:0,borderWidth:1,fill:'-1',backgroundColor:'rgba(26,143,92,.09)'}]},
+   options:{animation:false,scales:{x:{title:{display:true,text:'seconds'},ticks:{maxTicksLimit:10},grid:{display:false}},y:{title:{display:true,text:'L/min'},grid:{color:'#e8f0ea'}}},
     plugins:{legend:{position:'bottom',labels:{filter:i=>i.text!='_lo',usePointStyle:true}}}}});
   let i=0;$('status').className='';$('status').textContent='Replaying recorded data...';
   timer=setInterval(()=>{for(let k=0;k<6&&i<n;k++,i++){chart.data.datasets[0].data.push(d.flow[i]);chart.data.datasets[1].data.push(d.flag[i]?d.flow[i]:null)}
